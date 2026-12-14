@@ -90,3 +90,57 @@
     else if (e.key === "ArrowLeft") prev();
   });
 })();
+
+/* ---------- Eye hero: 眼睛跟随鼠标 ---------- */
+(function () {
+  var eye = document.getElementById("eye");
+  var iris = document.getElementById("irisGroup");
+  if (!eye || !iris) return;
+
+  var cx = 0, cy = 0, rw = 1;
+  function measure() {
+    var r = eye.getBoundingClientRect();
+    cx = r.left + r.width / 2;
+    cy = r.top + r.height / 2;
+    rw = r.width || 1;
+  }
+  measure();
+  window.addEventListener("resize", measure);
+  window.addEventListener("scroll", measure, { passive: true });
+
+  var MAXRX = 95, MAXRY = 40; // viewBox 用户单位
+  var tx = 0, ty = 0, x = 0, y = 0, lastMove = 0;
+
+  function onMove(e) {
+    var p = e.touches ? e.touches[0] : e;
+    var dx = p.clientX - cx, dy = p.clientY - cy;
+    var dist = Math.hypot(dx, dy) || 1;
+    var ang = Math.atan2(dy, dx);
+    var k = Math.min(1, dist / (rw * 0.55 + 1));
+    tx = Math.cos(ang) * MAXRX * k;
+    ty = Math.sin(ang) * MAXRY * k;
+    lastMove = performance.now();
+  }
+  window.addEventListener("mousemove", onMove, { passive: true });
+  window.addEventListener("touchmove", onMove, { passive: true });
+
+  function frame(t) {
+    if (t - lastMove > 2600) { // 无操作时缓缓张望
+      tx = Math.sin(t / 1400) * MAXRX * 0.5;
+      ty = Math.cos(t / 1900) * MAXRY * 0.7;
+    }
+    x += (tx - x) * 0.12;
+    y += (ty - y) * 0.12;
+    iris.setAttribute("transform", "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ")");
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function blink() {
+    eye.classList.add("blink");
+    setTimeout(function () { eye.classList.remove("blink"); }, 130);
+    schedule();
+  }
+  function schedule() { setTimeout(blink, 2600 + Math.random() * 3800); }
+  schedule();
+})();
