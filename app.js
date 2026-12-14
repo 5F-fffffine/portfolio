@@ -72,7 +72,7 @@
   function next() { if (!current.length) return; index = (index + 1) % current.length; render(); }
   function prev() { if (!current.length) return; index = (index - 1 + current.length) % current.length; render(); }
 
-  document.querySelectorAll(".card[data-images]").forEach(function (card) {
+  document.querySelectorAll(".card[data-images], .feature[data-images]").forEach(function (card) {
     card.addEventListener("click", function () {
       var imgs = card.getAttribute("data-images").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
       if (imgs.length) open(imgs);
